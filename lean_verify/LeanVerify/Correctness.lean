@@ -16,7 +16,7 @@ theorem update_reads_back_value (st : ContractState) (caller : Caller)
     (updateState st caller key value).toOption.map (fun after => after.registry key) =
       some value := by
   rw [update_success st caller key value auth idle valid]
-  simp
+  simp [Except.toOption]
 
 theorem update_preserves_other_key (st : ContractState) (caller : Caller)
     (key other : RegistryKey) (value : Payload)
@@ -25,13 +25,13 @@ theorem update_preserves_other_key (st : ContractState) (caller : Caller)
     (updateState st caller key value).toOption.map (fun after => after.registry other) =
       some (st.registry other) := by
   rw [update_success st caller key value auth idle valid]
-  simp [different]
+  simp [Except.toOption, different]
 
 theorem ownership_two_step (st : ContractState) (current next : Caller)
     (auth : current.address = st.owner) :
     (transferOwnership st current next.address).toOption.map
       (fun nominated => acceptOwnership nominated next) =
         some (.ok { st with owner := next.address, pendingOwner := 0 }) := by
-  simp [transferOwnership, acceptOwnership, auth, next.nonzero]
+  simp [transferOwnership, acceptOwnership, auth, next.nonzero, Except.toOption]
 
 end LeanVerify
