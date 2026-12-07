@@ -29,9 +29,9 @@ theorem update_preserves_other_key (st : ContractState) (caller : Caller)
 
 theorem ownership_two_step (st : ContractState) (current next : Caller)
     (auth : current.address = st.owner) :
-    (transferOwnership st current next.address).bind
+    (transferOwnership st current next.address).toOption.map
       (fun nominated => acceptOwnership nominated next) =
-        .ok { st with owner := next.address, pendingOwner := 0 } := by
+        some (.ok { st with owner := next.address, pendingOwner := 0 }) := by
   simp [transferOwnership, acceptOwnership, auth, next.nonzero]
 
 end LeanVerify

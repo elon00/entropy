@@ -14,10 +14,12 @@ def commitUpdate (entered : ContractState) (key : RegistryKey)
     registry := fun other => if other = key then value else entered.registry other }
 
 def updateState (st : ContractState) (caller : Caller)
-    (key : RegistryKey) (value : Payload) : CallResult := do
-  let entered ← enterUpdate st caller
-  if key = 0 then .error .invalidParameter
-  else .ok (commitUpdate entered key value)
+    (key : RegistryKey) (value : Payload) : CallResult :=
+  match enterUpdate st caller with
+  | .error err => .error err
+  | .ok entered =>
+      if key = 0 then .error .invalidParameter
+      else .ok (commitUpdate entered key value)
 
 def transferOwnership (st : ContractState) (caller : Caller)
     (nextOwner : Address) : CallResult :=
