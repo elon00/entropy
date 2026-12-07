@@ -27,6 +27,7 @@ jobs:
           axiom-audit-root: LeanVerify
           axiom-audit-allow: propext,Classical.choice,Quot.sound
           leanchecker: true
+          leanchecker-args: LeanVerify
       - name: Check refinement scope and theorem dependencies
         working-directory: lean_verify
         run: |
