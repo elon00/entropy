@@ -5,7 +5,8 @@ theorem update_success (st : ContractState) (caller : Caller)
     (key : RegistryKey) (value : Payload)
     (auth : caller.address = st.owner) (idle : st.locked = 1) (valid : key ≠ 0) :
     updateState st caller key value =
-      .ok { st with locked := 1,
+      .ok { st with
+        locked := 1
         registry := fun other => if other = key then value else st.registry other } := by
   simp [updateState, enterUpdate, commitUpdate, auth, idle, valid]
 

@@ -9,7 +9,8 @@ def enterUpdate (st : ContractState) (caller : Caller) : CallResult :=
 
 def commitUpdate (entered : ContractState) (key : RegistryKey)
     (value : Payload) : ContractState :=
-  { entered with locked := 1,
+  { entered with
+    locked := 1
     registry := fun other => if other = key then value else entered.registry other }
 
 def updateState (st : ContractState) (caller : Caller)
