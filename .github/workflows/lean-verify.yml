@@ -26,13 +26,13 @@ jobs:
           axiom-audit: true
           axiom-audit-root: LeanVerify
           axiom-audit-allow: propext,Classical.choice,Quot.sound
-      - name: Independently check compiled declarations
+      - name: Replay declarations in a fresh kernel environment
         working-directory: lean_verify
         env:
           LEAN_NUM_THREADS: "1"
         run: |
           ulimit -s 65536
-          lake env leanchecker LeanVerify
+          lake env leanchecker --fresh LeanVerify
       - name: Check refinement scope and theorem dependencies
         working-directory: lean_verify
         run: |
