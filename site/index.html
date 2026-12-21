@@ -33,7 +33,8 @@
     input, select { background:#060a14; color:var(--text); border:1px solid var(--border); border-radius:.5rem; padding:.5rem .7rem; font-size:.9rem; flex:1; min-width:180px; }
     code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.86em; color:var(--ok); }
     pre { background:#060a14; border:1px solid var(--border); border-radius:.55rem; padding:.8rem; overflow-x:auto; color:var(--ok); margin:.75rem 0 0; font-size:.84rem; }
-    .cmdrow { display:flex; justify-content:space-between; align-items:center; gap:.75rem; background:#060a14; border:1px solid var(--border); border-radius:.55rem; padding:.55rem .8rem; margin-top:.55rem; }
+    .cmdrow { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.75rem; background:#060a14; border:1px solid var(--border); border-radius:.55rem; padding:.55rem .8rem; margin-top:.55rem; }
+    .cmdrow code { min-width:0; overflow-wrap:anywhere; flex:1; }
     footer { margin-top:2.5rem; padding-top:1.1rem; border-top:1px solid var(--border); color:var(--muted); font-size:.83rem; }
     footer a { color:var(--accent); text-decoration:none; }
   </style>
@@ -53,30 +54,31 @@
 
     <section class="grid" aria-label="Live GitHub status">
       <div class="card"><div class="muted">Default Branch</div><div class="kpi" id="gh-branch">main</div></div>
-      <div class="card"><div class="muted">Stars / Open Issues</div><div class="kpi" id="gh-stars">Loading...</div></div>
-      <div class="card"><div class="muted">Last Push (UTC)</div><div class="kpi" id="gh-push">Loading...</div></div>
-      <div class="card"><div class="muted">Latest CI Run</div><div class="kpi" id="gh-ci">Loading...</div></div>
+      <div class="card"><div class="muted">Stars / Open Issues</div><div class="kpi" id="gh-stars" aria-live="polite">Loading...</div></div>
+      <div class="card"><div class="muted">Last Push (UTC)</div><div class="kpi" id="gh-push" aria-live="polite">Loading...</div></div>
+      <div class="card"><div class="muted">Latest CI Run</div><div class="kpi" id="gh-ci" aria-live="polite">Loading...</div></div>
     </section>
 
     <nav class="tabs" role="tablist">
-      <button class="btn tab active" type="button" data-tab="overview">Overview</button>
-      <button class="btn tab" type="button" data-tab="tools">Interactive Tools</button>
-      <button class="btn tab" type="button" data-tab="verify">Verification &amp; Scope</button>
+      <button class="btn tab active" id="tab-overview" role="tab" aria-controls="pane-overview" aria-selected="true" type="button" data-tab="overview">Overview</button>
+      <button class="btn tab" id="tab-tools" role="tab" aria-controls="pane-tools" aria-selected="false" type="button" data-tab="tools">Interactive Tools</button>
+      <button class="btn tab" id="tab-verify" role="tab" aria-controls="pane-verify" aria-selected="false" type="button" data-tab="verify">Verification &amp; Scope</button>
     </nav>
 
-    <section class="pane active" id="pane-overview">
+    <section class="pane active" id="pane-overview" role="tabpanel" aria-labelledby="tab-overview">
       <div class="grid"><div class="card"><h3><code>contracts/</code></h3><p class="muted">On-chain beacon contract structures and tests.</p></div>
 <div class="card"><h3><code>src/ &amp; test/</code></h3><p class="muted">Core source modules and regression verification.</p></div>
 <div class="card"><h3><code>lean_verify/</code></h3><p class="muted">Lean 4.37.1 formal invariant modules (zero sorry).</p></div>
 <div class="card"><h3><code>scripts/</code></h3><p class="muted">REA v2 / RSI v2 diagnostics.</p></div></div>
     </section>
 
-    <section class="pane" id="pane-tools">
+    <section class="pane" id="pane-tools" role="tabpanel" aria-labelledby="tab-tools">
       
       <div class="card">
         <h3>Browser CSPRNG Entropy Generator &amp; Shannon Estimator</h3>
         <p class="muted">Uses <code>window.crypto.getRandomValues</code> (standard OS/browser CSPRNG, not quantum QRNG).</p>
         <div class="row">
+          <label for="ent-bytes" class="muted">Sample length</label>
           <select id="ent-bytes">
             <option value="32">32 bytes (256-bit)</option>
             <option value="64">64 bytes (512-bit)</option>
@@ -85,12 +87,12 @@
           <button class="btn primary" id="ent-btn" type="button">Generate Entropy</button>
           <button class="btn" id="ent-copy" type="button">Copy Hex</button>
         </div>
-        <pre id="ent-out">Click Generate Entropy to sample browser CSPRNG bytes.</pre>
-        <div class="muted" id="ent-stats">Shannon entropy: -- bits/byte</div>
+        <pre id="ent-out" aria-live="polite">Click Generate Entropy to sample browser CSPRNG bytes.</pre>
+        <div class="muted" id="ent-stats" aria-live="polite">Shannon entropy: -- bits/byte</div>
       </div>
     </section>
 
-    <section class="pane" id="pane-verify">
+    <section class="pane" id="pane-verify" role="tabpanel" aria-labelledby="tab-verify">
       <div class="card">
         <h3>Local Verification Commands</h3>
         <div class="cmdrow"><code>python3 scripts/rea_inspector.py</code><button class="btn copybtn" type="button" data-cmd="python3 scripts/rea_inspector.py">Copy</button></div>
@@ -112,9 +114,9 @@
     const REPO = "entropy";
     for (const btn of document.querySelectorAll('.tab')) {
       btn.addEventListener('click', () => {
-        for (const b of document.querySelectorAll('.tab')) b.classList.remove('active');
+        for (const b of document.querySelectorAll('.tab')) { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); }
         for (const p of document.querySelectorAll('.pane')) p.classList.remove('active');
-        btn.classList.add('active');
+        btn.classList.add('active'); btn.setAttribute('aria-selected', 'true');
         const target = document.getElementById('pane-' + btn.dataset.tab);
         if (target) target.classList.add('active');
       });
